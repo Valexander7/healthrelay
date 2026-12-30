@@ -1,6 +1,7 @@
 """Optional, write-only iPhone receiver. A new pairing lasts one server run."""
 
 import asyncio
+import errno
 import json
 import secrets
 import socket
@@ -171,18 +172,28 @@ def _server(
     return uvicorn.Server(config), pairing
 
 
-def serve(host: str, port: int, accept: Callable[[dict], None]) -> None:
+def serve(host: str, port: int | None, accept: Callable[[dict], None]) -> None:
     """Serve until Ctrl+C. Only an interactive terminal may display pairing details."""
     if not _private(host):
         raise ValueError("Choose this computer's private IPv4 address on your Wi-Fi network.")
-    if not 1024 <= port <= 65535:
+    if port is not None and not 1024 <= port <= 65535:
         raise ValueError("Choose a port from 1024 to 65535.")
     if not sys.stdout.isatty():
         raise ValueError("Run in an interactive terminal. Keep the pairing code private.")
 
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.bind((host, port))
-        server, pairing = _server(host, port, accept)
+        try:
+            sock.bind((host, 8787 if port is None else port))
+        except OSError as exc:
+            if exc.errno != errno.EADDRINUSE:
+                raise
+            if port is not None:
+                raise ValueError(
+                    "This port is in use. Omit --port to choose an available one."
+                ) from None
+            # Leave the other service alone. The pairing URL contains the actual port.
+            sock.bind((host, 0))
+        server, pairing = _server(host, sock.getsockname()[1], accept)
         text = json.dumps(pairing, separators=(",", ":"))
         qr = qrcode.QRCode()
         qr.add_data(text)

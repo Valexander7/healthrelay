@@ -1,5 +1,6 @@
 """End-to-end TLS checks with disposable identities and a loopback socket only."""
 
+import errno
 import hashlib
 import http.client
 import json
@@ -68,6 +69,37 @@ class ReceiverTests(unittest.TestCase):
                     receiver.serve(host, 8787, self.fail)
         with self.assertRaisesRegex(ValueError, "port"):
             receiver.serve("192.168.0.3", 0, self.fail)
+
+    def test_busy_default_port_uses_actual_port_and_respects_explicit_choice(self):
+        import io
+        from unittest.mock import Mock
+
+        host = "192.168.1.10"
+        fake_server = Mock()
+        output = io.StringIO()
+        output.isatty = lambda: True
+        with (
+            patch.object(receiver.sys, "stdout", output),
+            patch.object(receiver.socket, "socket") as factory,
+            patch.object(receiver.qrcode, "QRCode"),
+            patch.object(receiver, "_server", return_value=(fake_server, {})) as make,
+        ):
+            sock = factory.return_value.__enter__.return_value
+            sock.bind.side_effect = [OSError(errno.EADDRINUSE, "busy"), None]
+            sock.getsockname.return_value = (host, 50001)
+            receiver.serve(host, None, self.fail)
+            self.assertEqual(
+                [c.args[0] for c in sock.bind.call_args_list], [(host, 8787), (host, 0)]
+            )
+            make.assert_called_once_with(host, 50001, self.fail)
+            fake_server.run.assert_called_once_with(sockets=[sock])
+            sock.bind.side_effect = OSError(errno.EADDRINUSE, "busy")
+            with self.assertRaisesRegex(ValueError, "in use"):
+                receiver.serve(host, 8787, self.fail)
+            sock.bind.side_effect = OSError(errno.EADDRNOTAVAIL, "unavailable")
+            with self.assertRaises(OSError):
+                receiver.serve(host, None, self.fail)
+            self.assertEqual(make.call_count, 1)
 
     def test_pairing_rotates_and_temporary_files_are_gone(self):
         first, a = receiver._server(_LOOPBACK, 8787, self.fail)

@@ -2,6 +2,12 @@
 
 This is a source build for iOS 17 or later. A Mac with full Xcode and an Apple signing team that supports HealthKit are needed to install it. The companion reads the categories you choose. It never writes to Health.
 
+## First launch on a personal iPhone
+
+Sign in to Xcode under **Settings → Apple Accounts** and select your Personal Team in the target’s **Signing & Capabilities** tab. Leave automatic signing on. Keep the iPhone unlocked while Xcode prepares the device. [Apple’s free Personal Team profile expires after seven days](https://developer.apple.com/help/account/basics/about-your-developer-account). Rebuild and install using the same account and bundle ID to refresh it.
+
+If iOS reports an untrusted developer, open **Settings → General → VPN & Device Management** on the phone. Under **Developer App**, check your own Apple Account and make sure HealthRelay is listed before trusting that developer. If the account or app is unfamiliar, stop.
+
 ## Pair and sync
 
 1. Open `HealthRelay.xcodeproj` in Xcode. In the HealthRelay target, select your signing team, give the app a unique bundle identifier and keep the HealthKit capability enabled. Select your iPhone and run the app.
@@ -22,7 +28,7 @@ This is a source build for iOS 17 or later. A Mac with full Xcode and an Apple s
 
 5. To refresh when you return to the app, turn on **Sync when I open the app** after a successful transfer. HealthRelay waits at least five minutes between successful automatic uploads. It never wakes in the background. Changing the selection turns this option off.
 
-Press Control+C to stop receiving. Tap **Use a new code** after a restart or certificate expiry (30 days). **Forget this Mac** removes the saved connection from the iPhone. Revoke read access separately in Health. To remove the Mac copy, run `healthrelay forget --dataset phone --confirm`.
+For later transfers on a Mac, double-click **Sync iPhone.command** in the project folder instead of entering the receiver command. Press Control+C to stop receiving. Tap **Use a new code** after a restart or certificate expiry (30 days). **Forget this Mac** removes the saved connection from the iPhone. Revoke read access separately in Health. To remove the Mac copy, run `healthrelay forget --dataset phone --confirm`.
 
 ## What moves
 
@@ -36,4 +42,4 @@ The app stores pairing details and preferences in the unlocked, device-only Keyc
 
 On macOS 14 or later with the Python environment and `sync` dependencies active, run `bash ios/Tests/check.sh --https` from the repository root. This compiles the shared Swift code, uses a disposable loopback-only receiver and checks all seven metrics, invalid pairings, rejected tokens and certificate mismatches. Omit `--https` for offline checks. Both use fictional records.
 
-Before release, use Xcode to run the iPhone build. Check camera denial and paste fallback, missing Health permissions, a disconnected receiver, an interrupted sync, and relaunch after forgetting a Mac. Confirm only the selected categories arrive. The Mac tests cannot exercise these interactions.
+Before each release, use Xcode to run the iPhone build. Check camera denial and paste fallback, missing Health permissions, a disconnected receiver, an interrupted sync, and relaunch after forgetting a Mac. Confirm only the selected categories arrive. The Mac tests cannot exercise these interactions.

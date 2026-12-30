@@ -32,7 +32,9 @@ def parser():
     load.add_argument("--only", nargs="+", choices=UNITS, help="store only the chosen metrics")
     receive = commands.add_parser("receive", help="pair an iPhone on this Wi-Fi network")
     receive.add_argument("--host", required=True, help="this computer's private LAN IPv4 address")
-    receive.add_argument("--port", type=int, default=8787)
+    receive.add_argument(
+        "--port", type=int, help="use a fixed port (default: 8787 or a free port if busy)"
+    )
     for cmd, help_text in (
         ("status", "list sources and coverage"),
         ("daily", "daily values for one metric"),

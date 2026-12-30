@@ -2,9 +2,9 @@
 
 Ask how much you slept, compare two weeks of activity or look up recent workouts from a local MCP client. HealthRelay reads an Apple Health export on your Mac. An optional iPhone app sends a fresh snapshot over Wi-Fi.
 
-**Version 0.1.0 · MIT**  |  [Privacy](PRIVACY.md)  |  [iPhone setup](ios/README.md)  |  [Contributing](CONTRIBUTING.md)
+**Mac 0.1.1 · iPhone 0.1.0 · MIT**  |  [Privacy](PRIVACY.md)  |  [iPhone setup](ios/README.md)  |  [Contributing](CONTRIBUTING.md)
 
-The Mac reader works without an iPhone build. The iPhone companion is experimental. Its data transfer code has been tested on macOS with fictional samples. Installation and Health permissions still need testing on an iPhone.
+The Mac reader works without an iPhone build. HealthRelay has been tested on a physical iPhone with a free Personal Team. Installation, pairing, Health permissions, manual sync and local queries worked. An actual recorded workout and automatic refresh on reopening still need on-device confirmation.
 
 ## Try it without health data
 
@@ -65,6 +65,8 @@ uv sync --locked --extra sync
 source .venv/bin/activate
 healthrelay receive --host 192.168.1.20
 ```
+
+On a Mac, once the sync extra is installed, you can double-click **Sync iPhone.command** in the project folder to start the receiver on Wi-Fi. This replaces the manual receiver command above. If port 8787 is busy, HealthRelay chooses a free port and includes it in the code. Use `--port` to require a particular port.
 
 Scan the code in HealthRelay, check the destination, select categories and tap **Sync now**. Keep the receiver open for transfers. You can enable sync on opening the app after the first successful transfer. There is no unattended background sync. Restarting the receiver requires a new code.
 
