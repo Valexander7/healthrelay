@@ -2,9 +2,9 @@
 
 Ask how much you slept, compare two weeks of activity or look up recent workouts from a local MCP client. HealthRelay reads an Apple Health export on your Mac. An optional iPhone app sends a fresh snapshot over Wi-Fi.
 
-**Mac 0.2.0 · iPhone 0.1.0 · MIT**  |  [Privacy](PRIVACY.md)  |  [iPhone setup](ios/README.md)  |  [Contributing](CONTRIBUTING.md)
+**Mac 0.3.0 · iPhone 0.1.0 · MIT**  |  [Privacy](PRIVACY.md)  |  [iPhone setup](ios/README.md)  |  [Contributing](CONTRIBUTING.md)
 
-The Mac reader works without an iPhone build. HealthRelay has been tested on a physical iPhone with a free Personal Team. Installation, pairing, Health permissions, manual sync and local queries worked. An actual recorded workout and automatic refresh on reopening still need on-device confirmation.
+The Mac reader works without an iPhone build. HealthRelay has been tested on a physical iPhone with a free Personal Team. Installation, pairing, Health permissions, manual sync, local queries and in-place renewal over Wi-Fi worked. An actual recorded workout and automatic refresh on reopening still need on-device confirmation.
 
 ## Try it without health data
 
@@ -76,7 +76,9 @@ A successful transfer replaces the phone snapshot with records starting at local
 
 ## Renew a free iPhone build
 
-Free Personal Team profiles last seven days. On a Mac with Xcode you can [enable renewal at sync startup](ios/README.md#automatic-signing-at-sync-startup). When three days or less remain, the Mac requests a new signature and updates the same app on the paired iPhone. Xcode must be able to reach your phone and Apple. This runs only when you start the receiver. It installs no scheduled job.
+Free Personal Team profiles last seven days. [Enable signing](ios/README.md#automatic-signing-at-sync-startup), then open the optional [Mac menu bar app](macos/README.md) to renew over Wi-Fi without starting the receiver. The app checks during normal Mac use and shows the last confirmed expiry. Select **Open at Login** if you want it to return after restarting your Mac.
+
+With three days or less left, Xcode can renew the same app in place on the paired iPhone. The Mac needs internet access and a connection to your phone. If you prefer to leave the menu app closed, starting the sync receiver also checks for renewal.
 
 ## What the four tools report
 

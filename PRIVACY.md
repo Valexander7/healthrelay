@@ -20,7 +20,9 @@ The local receiver runs only while you start it. It accepts authenticated HTTPS 
 
 This optional macOS feature is off until you enable it. A private `DeviceSigning` folder in the data directory contains the selected device, app, signing team, profile identifiers, source path, file fingerprint and last verified expiration. Temporary builds and matching cached profiles can be present there during a renewal. Close any active signing process before inspecting interrupted builds. Disable renewal with `healthrelay signing disable`. This retains local settings and leaves the app and its profile in place.
 
-Signing uses Xcode and the Mac Keychain. The helper does not store your Apple password or copy private keys. Xcode contacts Apple for signing and registration using the developer account, device and app identifiers. No health records are included in the build. Signing is available only from local commands, with no GitHub secrets, upload endpoint or MCP signing tool.
+Signing uses Xcode and the Mac Keychain. The helper does not store your Apple password or copy private keys. Xcode contacts Apple for signing and registration using the developer account, device and app identifiers. No health records are included in the build. Only the local commands and the optional [Mac menu app](macos/README.md) can initiate signing. GitHub, the upload endpoint and MCP clients have no signing access.
+
+The menu listens for Mac wake, session, app activation, calendar and network changes. It uses these events to check a date and does not inspect or store which app you use. It does not open a listening port or access the Health databases. It contains a local interpreter path and a copy of the signing code. Keep the built app private. Open at Login is a separate user preference. Switch it off and quit the menu to stop menu checks.
 
 ## Connected clients
 

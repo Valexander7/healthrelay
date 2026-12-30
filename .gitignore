@@ -26,6 +26,7 @@ DeviceSigning/
 *.gpx
 *.fit
 *.ipa
+*.app/
 *.xcarchive
 xcuserdata/
 DerivedData/

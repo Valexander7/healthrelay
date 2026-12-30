@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .store import _private
+from .locations import _private
 
 WINDOW = 3 * 86400
 PROJECT = "HealthRelay.xcodeproj"
@@ -37,6 +37,14 @@ class SigningError(ValueError):
     """Only show actionable messages, never raw device, build or Keychain output."""
 
 
+class DeviceUnavailable(SigningError):
+    """A connection or lock issue that can resolve without account changes."""
+
+
+class RenewalBusy(SigningError):
+    """Another local process already owns the signing lock."""
+
+
 def _run(cmd, *, cwd=None, timeout=30):
     try:
         cp = subprocess.run(
@@ -47,18 +55,20 @@ def _run(cmd, *, cwd=None, timeout=30):
             check=False,
             stdin=subprocess.DEVNULL,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        if isinstance(exc, subprocess.TimeoutExpired) and "devicectl" in cmd:
+            raise DeviceUnavailable("The paired iPhone did not respond.") from None
         raise SigningError("Xcode tools unavailable or timed out. Check Xcode setup.") from None
     if cp.returncode:
         diagnostic = (cp.stdout + cp.stderr).lower()
-        if b"locked" in diagnostic:
-            raise SigningError("Unlock the paired iPhone, then try again.")
+        if b"locked" in diagnostic and b"unlocked" not in diagnostic:
+            raise DeviceUnavailable("Unlock the paired iPhone, then try again.")
         if cmd[0] == "/usr/bin/xcodebuild":
             raise SigningError(
                 "Xcode could not sign. Check your Personal Team and account in Xcode."
             )
         if "devicectl" in cmd:
-            raise SigningError("Connect and unlock the original iPhone. Check it in Xcode.")
+            raise DeviceUnavailable("Connect and unlock the original iPhone. Check it in Xcode.")
         raise SigningError("The development signature or profile could not be verified.")
     return cp.stdout
 
@@ -372,7 +382,7 @@ def signing(root, action, *, bundle=None, project=None):
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise SigningError("Another renewal is in progress.") from None
+            raise RenewalBusy("Another renewal is in progress.") from None
         _restore(folder)
         if action == "enable":
             return _enable(folder, bundle, project.expanduser() if project else Path.cwd() / "ios")

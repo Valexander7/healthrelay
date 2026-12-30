@@ -36,4 +36,5 @@ jobs:
         run: |
           source .venv/bin/activate
           bash ios/Tests/check.sh --https
+          bash macos/Tests/check.sh
           xcodebuild -project ios/HealthRelay.xcodeproj -target HealthRelay -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build

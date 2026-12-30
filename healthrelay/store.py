@@ -5,7 +5,6 @@ import math
 import os
 import sqlite3
 import stat
-import sys
 import tempfile
 import time
 import unicodedata
@@ -13,6 +12,20 @@ from collections.abc import Iterable
 from contextlib import closing, contextmanager
 from datetime import datetime
 from pathlib import Path
+
+from .locations import _private, default_dir
+
+__all__ = [
+    "DATASETS",
+    "STAGES",
+    "UNITS",
+    "accept_phone",
+    "db_file",
+    "default_dir",
+    "forget",
+    "reader",
+    "save",
+]
 
 UNITS = {
     "sleep": "minutes asleep",
@@ -38,24 +51,10 @@ CREATE TABLE snapshot(imported INTEGER, generated INTEGER, range_start INTEGER, 
 """
 
 
-def default_dir() -> Path:
-    if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "HealthRelay"
-    return Path.home() / ".local" / "share" / "healthrelay"
-
-
 def db_file(root: Path, dataset: str) -> Path:
     if dataset not in DATASETS:
         raise ValueError("Unknown dataset.")
     return root / (dataset + ".sqlite3")
-
-
-def _private(root: Path, *, create: bool = False):
-    if create:
-        root.mkdir(mode=0o700, parents=True, exist_ok=True)
-    info = root.lstat()
-    if not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o077 or info.st_uid != os.getuid():
-        raise ValueError("Choose a private directory owned by your account (mode 0700).")
 
 
 @contextmanager

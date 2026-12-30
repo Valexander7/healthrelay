@@ -42,7 +42,8 @@ healthrelay signing status
 
 Now **Sync iPhone.command** and `healthrelay receive` check the last verified expiry on startup. With 72 hours or less remaining, HealthRelay asks Xcode to sign a new copy and installs it over the existing app. It checks for the new profile on the phone. It never uninstalls the app. Reopen HealthRelay if the update closed it.
 
-- Start the receiver at least once during the last three days, or start it again if the app expires. An already running session has no timer. Remote uploads and MCP queries cannot initiate signing.
+- To renew over Wi-Fi while the receiver is closed, use the optional [Mac menu bar app](../macos/README.md). It uses the same approved device and source.
+- Without the menu app, start the receiver at least once during the last three days, or start it again if the app expires. An already running receiver has no timer. Remote uploads and MCP queries cannot initiate signing.
 - Keep your Mac online, your Apple Account signed in to Xcode and the paired phone available. Use USB and unlock it if Xcode cannot reach it. Apple may ask you to sign in again.
 - An unavailable device or unchanged expiry leaves the current app in place. Sync can still proceed while the existing signature works. `healthrelay signing status` shows the last verified expiry. `healthrelay signing if-due` checks without starting the receiver.
 - `healthrelay signing renew` explicitly requests an early refresh. `healthrelay signing disable` stops future checks. To approve changed iPhone sources, review the changes and run the enable command again.

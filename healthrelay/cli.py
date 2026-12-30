@@ -35,9 +35,7 @@ def parser():
     receive.add_argument(
         "--port", type=int, help="use a fixed port (default: 8787 or a free port if busy)"
     )
-    sign = commands.add_parser(
-        "signing", help="opt in to Personal Team renewal on Mac sync startup"
-    )
+    sign = commands.add_parser("signing", help="manage automatic Personal Team renewal on Mac")
     sign.add_argument("action", choices=("enable", "disable", "status", "renew", "if-due"))
     sign.add_argument("--bundle-id", help="installed app identifier, required to enable")
     sign.add_argument("--project", type=Path, help="trusted iOS source folder, defaults to ./ios")
