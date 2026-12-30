@@ -30,6 +30,24 @@ If iOS reports an untrusted developer, open **Settings → General → VPN & Dev
 
 For later transfers on a Mac, double-click **Sync iPhone.command** in the project folder instead of entering the receiver command. Press Control+C to stop receiving. Tap **Use a new code** after a restart or certificate expiry (30 days). **Forget this Mac** removes the saved connection from the iPhone. Revoke read access separately in Health. To remove the Mac copy, run `healthrelay forget --dataset phone --confirm`.
 
+## Automatic signing at sync startup
+
+After installing the app with a free Personal Team, connect and unlock the iPhone. From the repository root, activate the Python environment and run the following once. Replace the example bundle ID with the exact identifier in Xcode. Use only source you have reviewed.
+
+```sh
+source .venv/bin/activate
+healthrelay signing enable --bundle-id com.example.myHealthRelay
+healthrelay signing status
+```
+
+Now **Sync iPhone.command** and `healthrelay receive` check the last verified expiry on startup. With 72 hours or less remaining, HealthRelay asks Xcode to sign a new copy and installs it over the existing app. It checks for the new profile on the phone. It never uninstalls the app. Reopen HealthRelay if the update closed it.
+
+- Start the receiver at least once during the last three days, or start it again if the app expires. An already running session has no timer. Remote uploads and MCP queries cannot initiate signing.
+- Keep your Mac online, your Apple Account signed in to Xcode and the paired phone available. Use USB and unlock it if Xcode cannot reach it. Apple may ask you to sign in again.
+- An unavailable device or unchanged expiry leaves the current app in place. Sync can still proceed while the existing signature works. `healthrelay signing status` shows the last verified expiry. `healthrelay signing if-due` checks without starting the receiver.
+- `healthrelay signing renew` explicitly requests an early refresh. `healthrelay signing disable` stops future checks. To approve changed iPhone sources, review the changes and run the enable command again.
+- The helper supports a single-device Personal Team profile. It fingerprints the iOS files and stages a clean local build. Following [Apple’s automatic signing instructions](https://developer.apple.com/help/account/provisioning-profiles/edit-download-or-delete-profiles/), it temporarily sets aside only older matching cached profiles and restores them when possible. Xcode manages the active cache. See [privacy details](../PRIVACY.md#personal-team-signing).
+
 ## What moves
 
 Each successful upload replaces the phone snapshot, including categories that were deselected or returned no data. An entirely empty selection or result leaves the existing copy untouched. [HealthKit limits what apps can infer about read permissions](https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data), so check Health if you expected to see records. A ZIP import stays separate.

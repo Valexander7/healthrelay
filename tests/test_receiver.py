@@ -87,7 +87,9 @@ class ReceiverTests(unittest.TestCase):
             sock = factory.return_value.__enter__.return_value
             sock.bind.side_effect = [OSError(errno.EADDRINUSE, "busy"), None]
             sock.getsockname.return_value = (host, 50001)
-            receiver.serve(host, None, self.fail)
+            ready = Mock()
+            receiver.serve(host, None, self.fail, before_pairing=ready)
+            ready.assert_called_once_with()
             self.assertEqual(
                 [c.args[0] for c in sock.bind.call_args_list], [(host, 8787), (host, 0)]
             )
@@ -95,7 +97,8 @@ class ReceiverTests(unittest.TestCase):
             fake_server.run.assert_called_once_with(sockets=[sock])
             sock.bind.side_effect = OSError(errno.EADDRINUSE, "busy")
             with self.assertRaisesRegex(ValueError, "in use"):
-                receiver.serve(host, 8787, self.fail)
+                receiver.serve(host, 8787, self.fail, before_pairing=ready)
+            ready.assert_called_once_with()
             sock.bind.side_effect = OSError(errno.EADDRNOTAVAIL, "unavailable")
             with self.assertRaises(OSError):
                 receiver.serve(host, None, self.fail)

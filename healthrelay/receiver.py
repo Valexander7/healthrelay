@@ -172,7 +172,13 @@ def _server(
     return uvicorn.Server(config), pairing
 
 
-def serve(host: str, port: int | None, accept: Callable[[dict], None]) -> None:
+def serve(
+    host: str,
+    port: int | None,
+    accept: Callable[[dict], None],
+    *,
+    before_pairing: Callable[[], None] | None = None,
+) -> None:
     """Serve until Ctrl+C. Only an interactive terminal may display pairing details."""
     if not _private(host):
         raise ValueError("Choose this computer's private IPv4 address on your Wi-Fi network.")
@@ -193,6 +199,8 @@ def serve(host: str, port: int | None, accept: Callable[[dict], None]) -> None:
                 ) from None
             # Leave the other service alone. The pairing URL contains the actual port.
             sock.bind((host, 0))
+        if before_pairing is not None:
+            before_pairing()
         server, pairing = _server(host, sock.getsockname()[1], accept)
         text = json.dumps(pairing, separators=(",", ":"))
         qr = qrcode.QRCode()

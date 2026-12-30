@@ -27,6 +27,7 @@ xcodebuild -project ios/HealthRelay.xcodeproj -target HealthRelay -configuration
 - The Apple XML reader streams supported top-level records. Its output and the phone payload share a validation and storage path. Do not swap in a partial import.
 - The phone sends a version 1 snapshot with `generated_at`, `from`, `metrics` and `records`. The two clients share the fixture in `ios/Tests/Contract.swift`. Update the Swift and Python tests together when changing it.
 - The HTTPS receiver only accepts uploads. The local MCP server opens SQLite read-only and has no access to pairing credentials through the tool interface.
+- Signing tests use mock commands, disposable profiles and fictional devices. CI never invokes the Personal Team renewal on a real device. Never commit a signing directory or add credentials to workflows.
 - Keep source labels private by default. Include a test for overlap, missing data or a time zone change if you alter an aggregation.
 
 Contributions use the project's [MIT license](LICENSE).

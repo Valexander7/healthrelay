@@ -2,15 +2,17 @@
 
 Ask how much you slept, compare two weeks of activity or look up recent workouts from a local MCP client. HealthRelay reads an Apple Health export on your Mac. An optional iPhone app sends a fresh snapshot over Wi-Fi.
 
-**Mac 0.1.1 · iPhone 0.1.0 · MIT**  |  [Privacy](PRIVACY.md)  |  [iPhone setup](ios/README.md)  |  [Contributing](CONTRIBUTING.md)
+**Mac 0.2.0 · iPhone 0.1.0 · MIT**  |  [Privacy](PRIVACY.md)  |  [iPhone setup](ios/README.md)  |  [Contributing](CONTRIBUTING.md)
 
 The Mac reader works without an iPhone build. HealthRelay has been tested on a physical iPhone with a free Personal Team. Installation, pairing, Health permissions, manual sync and local queries worked. An actual recorded workout and automatic refresh on reopening still need on-device confirmation.
 
 ## Try it without health data
 
-Use macOS or Linux with [uv](https://docs.astral.sh/uv/) and Python 3.11 or newer. Run these commands in the project folder.
+Use macOS or Linux with [uv](https://docs.astral.sh/uv/) and Python 3.11 or newer. If you have a checkout already, start at the `uv sync` line in its root folder.
 
 ```sh
+git clone https://github.com/Valexander7/healthrelay.git
+cd healthrelay
 uv sync --locked
 source .venv/bin/activate
 healthrelay tour
@@ -71,6 +73,10 @@ On a Mac, once the sync extra is installed, you can double-click **Sync iPhone.c
 Scan the code in HealthRelay, check the destination, select categories and tap **Sync now**. Keep the receiver open for transfers. You can enable sync on opening the app after the first successful transfer. There is no unattended background sync. Restarting the receiver requires a new code.
 
 A successful transfer replaces the phone snapshot with records starting at local midnight 30 days ago. This includes removing deselected categories. A completely empty transfer keeps the last good copy. The phone and archive snapshots stay separate. The receiver accepts uploads only. Never expose it to the internet.
+
+## Renew a free iPhone build
+
+Free Personal Team profiles last seven days. On a Mac with Xcode you can [enable renewal at sync startup](ios/README.md#automatic-signing-at-sync-startup). When three days or less remain, the Mac requests a new signature and updates the same app on the paired iPhone. Xcode must be able to reach your phone and Apple. This runs only when you start the receiver. It installs no scheduled job.
 
 ## What the four tools report
 

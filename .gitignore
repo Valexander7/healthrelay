@@ -12,6 +12,9 @@ dist/
 *.key
 *.p12
 *.mobileprovision
+DeviceSigning/
+*.provisionprofile
+*.xcuserstate
 *.log
 *.sqlite*
 *.db*

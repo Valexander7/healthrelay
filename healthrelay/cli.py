@@ -35,6 +35,12 @@ def parser():
     receive.add_argument(
         "--port", type=int, help="use a fixed port (default: 8787 or a free port if busy)"
     )
+    sign = commands.add_parser(
+        "signing", help="opt in to Personal Team renewal on Mac sync startup"
+    )
+    sign.add_argument("action", choices=("enable", "disable", "status", "renew", "if-due"))
+    sign.add_argument("--bundle-id", help="installed app identifier, required to enable")
+    sign.add_argument("--project", type=Path, help="trusted iOS source folder, defaults to ./ios")
     for cmd, help_text in (
         ("status", "list sources and coverage"),
         ("daily", "daily values for one metric"),
@@ -110,17 +116,27 @@ def run(a):
 
         create_server(root, a.dataset, zone).run(transport="stdio")
         return
+    if a.command == "signing":
+        from .signing import signing
+
+        return signing(root, a.action, bundle=a.bundle_id, project=a.project)
     if a.command == "receive":
         try:
             from .receiver import serve
         except ModuleNotFoundError:
             raise ValueError("Install the sync extra first with uv sync --extra sync.") from None
 
+        def prepare():
+            if sys.platform == "darwin":
+                from .signing import on_sync_start
+
+                on_sync_start(root)
+
         def accept(payload):
             accept_phone(root, payload)
             print("Phone snapshot saved.", flush=True)
 
-        serve(a.host, a.port, accept)
+        serve(a.host, a.port, accept, before_pairing=prepare)
         return
     if a.command == "demo":
         from .demo import samples

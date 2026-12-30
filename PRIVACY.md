@@ -16,6 +16,12 @@ The SQLite snapshots are **unencrypted on disk**. The directory allows access on
 
 The local receiver runs only while you start it. It accepts authenticated HTTPS uploads from private IPv4 addresses. The phone checks the certificate fingerprint before sending. Pair only with your own trusted computer. Terminal scrollback may retain a code. Stop the receiver to invalidate the code and restart it to create a fresh pairing. The receiver cannot serve health queries.
 
+## Personal Team signing
+
+This optional macOS feature is off until you enable it. A private `DeviceSigning` folder in the data directory contains the selected device, app, signing team, profile identifiers, source path, file fingerprint and last verified expiration. Temporary builds and matching cached profiles can be present there during a renewal. Close any active signing process before inspecting interrupted builds. Disable renewal with `healthrelay signing disable`. This retains local settings and leaves the app and its profile in place.
+
+Signing uses Xcode and the Mac Keychain. The helper does not store your Apple password or copy private keys. Xcode contacts Apple for signing and registration using the developer account, device and app identifiers. No health records are included in the build. Signing is available only from local commands, with no GitHub secrets, upload endpoint or MCP signing tool.
+
 ## Connected clients
 
 MCP clients can query all included categories for the configured snapshot. The tools return summaries, timestamps, activity names and stable source aliases. Aliases derive from names and can be guessed. They do not anonymize the records. Actual source labels are visible with the local `status --show-names` command.
